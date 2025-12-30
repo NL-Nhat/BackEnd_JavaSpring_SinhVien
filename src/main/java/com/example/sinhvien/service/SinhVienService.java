@@ -66,4 +66,42 @@ public class SinhVienService {
 
         sinhVienRepository.save(sv);
     }
+
+    public void editSinhVien(Integer maSV, SinhVienRequestDTO sinhVienRequestDTO) {
+        SinhVien sv = sinhVienRepository.findById(maSV).orElseThrow(() -> new RuntimeException("Khong tim thay sinh vien voi ID nay"));
+
+        sv.setTenSV(sinhVienRequestDTO.getTenSV());
+        sv.setDiaChi(sinhVienRequestDTO.getDiaChi());
+        sv.setGioiTinh(sinhVienRequestDTO.getGioiTinh().equals("Nam") ? 1 : (sinhVienRequestDTO.getGioiTinh().equals("Nữ") ? 2 : 0));
+
+        Lop lop = lopRepository.findById(sinhVienRequestDTO.getLop())
+                                .orElseThrow(() -> new RuntimeException("Khong tim thay lop voi ID nay"));
+        Khoa khoa = khoaRepository.findById(sinhVienRequestDTO.getKhoa())
+                                .orElseThrow(() -> new RuntimeException("Khong tim thay khoa voi ID nay"));
+        sv.setLop(lop);
+        sv.setKhoa(khoa);
+
+        sinhVienRepository.save(sv);
+    }
+
+    public SinhVienResponseDTO detailSinhVien(Integer maSV) {
+        SinhVienResponseDTO sinhVienResponseDTO = new SinhVienResponseDTO();
+        SinhVien sv = sinhVienRepository.findById(maSV).orElseThrow(() -> new RuntimeException("Khong tim thay sinh vien voi ID nay"));
+        sinhVienResponseDTO.setMaSV(sv.getMaSV());
+        sinhVienResponseDTO.setTenSV(sv.getTenSV());
+        sinhVienResponseDTO.setTenLop(sv.getLop().getTenLop());
+        sinhVienResponseDTO.setTenKhoa(sv.getKhoa().getTenKhoa());
+        sinhVienResponseDTO.setDiaChi(sv.getDiaChi());
+        sinhVienResponseDTO.setGioiTinh(sv.getGioiTinh() == 1 ? "Nam" : (sv.getGioiTinh() == 2 ? "Nữ" : "Khác"));
+
+        return sinhVienResponseDTO;
+    }
+
+    @Transactional
+    public void deleteSinhVien(Integer maSV) {
+        if(!sinhVienRepository.existsById(maSV))
+            throw new RuntimeException("Khong tim thay sinh vien voi ID nay");
+
+        sinhVienRepository.deleteById(maSV);
+    }
 }
